@@ -125,16 +125,12 @@ function visual(project, depth) {
   return `<div class="software-visual software-console"><div class="software-window-bar" aria-hidden="true"><span></span><span></span><span></span><b>tool explorer</b></div><div class="software-console__brand"><img src="${depth}assets/images/work/software/${project.icon}" alt="" width="76" height="76" loading="lazy"><strong>${escapeHtml(project.name)}</strong></div><ul>${project.commands.map((command) => `<li><code>${escapeHtml(command)}</code><span aria-hidden="true">ready</span></li>`).join("")}</ul></div>`;
 }
 
-// A fact may be a plain string or `{ text, highlight }`; a highlighted fact
-// reuses the gold chip treatment the card grid already styles.
 function facts(project) {
   return `<ul class="software-facts">${project.facts.map((fact) => (typeof fact === "string"
     ? `<li>${escapeHtml(fact)}</li>`
     : `<li class="software-facts__stars">${escapeHtml(fact.text)}</li>`)).join("")}</ul>`;
 }
 
-// A project with a store leads with the purchase and keeps the repository as
-// the second action, so every software page still exposes exactly two buttons.
 function actions(project) {
   if (project.store) {
     return `<a class="btn btn--primary" href="${project.store.url}" rel="noopener">${escapeHtml(project.store.label)} <span aria-hidden="true">↗</span></a><a class="btn btn--ghost" href="${project.repo}" rel="noopener">View the repository <span aria-hidden="true">↗</span></a>`;

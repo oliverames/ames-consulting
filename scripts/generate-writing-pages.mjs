@@ -259,8 +259,6 @@ const profileLinks = feed.profiles
   )
   .join("");
 const longFormPosts = feed.posts.filter(isLongForm);
-// Fail before any page is written when a long-form post lacks what its
-// dedicated page needs, so a hand-edited feed cannot leave a half-built tree.
 for (const post of longFormPosts) {
   if (!post.text) throw new Error(`Writing feed post ${post.id} is long-form but carries no text.`);
   if (!post.links?.length) throw new Error(`Writing feed post ${post.id} carries no links; its original Micro.blog URL cannot be derived.`);
@@ -268,8 +266,6 @@ for (const post of longFormPosts) {
 const recentMicroPosts = feed.posts.filter((post) => post.platforms.includes("Micro.blog"));
 const socialPosts = feed.posts.filter((post) => !isLongForm(post));
 const linkedinPosts = socialPosts.filter((post) => post.platforms.includes("LinkedIn"));
-// Pin the past-year window to the feed's own refresh stamp instead of the
-// wall clock so rebuilding on a later day reproduces today's output.
 const oneYearAgo = parseWritingFeedRefreshedAt(feed);
 oneYearAgo.setUTCFullYear(oneYearAgo.getUTCFullYear() - 1);
 const linkedinPostsPastYear = linkedinPosts.filter(

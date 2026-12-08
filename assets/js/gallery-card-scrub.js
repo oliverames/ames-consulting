@@ -37,9 +37,6 @@ async function galleryFor(card, image) {
         const anchor = parsed.getElementById(decodeURIComponent(targetUrl.hash.slice(1)));
         scope = anchor?.closest("section") || anchor?.parentElement || parsed;
       }
-      // Use the authored source as the pinned frame. currentSrc can be a
-      // responsive derivative of that same photograph, which would otherwise
-      // create a visually duplicate first scrub step in the built artifact.
       const pinned = absoluteUrl(image.getAttribute("src"));
       const candidates = [...scope.querySelectorAll(GALLERY_SELECTOR)]
         .map((candidate) => absoluteUrl(candidate.getAttribute("src"), targetUrl.href))
@@ -76,8 +73,6 @@ function attach(card) {
     lastX = event.clientX;
     travel = 0;
     const loaded = await galleryFor(card, image);
-    // The pointer may have left while the gallery list loaded; do not re-arm
-    // scrub state after pointerleave already cleared it.
     if (!hovering) return;
     frames = loaded;
     frameIndex = Math.max(0, frames.indexOf(absoluteUrl(pinnedSrc)));

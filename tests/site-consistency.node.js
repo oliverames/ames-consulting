@@ -124,7 +124,6 @@ test("CloudForce migration preserves redirects and the original policy snapshot"
   for (const file of ["cloudforce/index.html", "cloudforce/privacy/index.html"]) {
     assert.equal(PUBLIC_HTML_FILES.includes(file), false);
   }
-  // Pages redirects run only for routes outside the Functions include list.
   for (const path of ["/cloudforce", "/cloudforce/", "/cloudforce/index.html", "/cloudforce/privacy", "/cloudforce/privacy/", "/cloudforce/privacy/index.html"]) {
     assert.equal(CLOUDFLARE_FUNCTION_ROUTES.some((pattern) => {
       const expression = pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replaceAll("\\*", ".*");
@@ -142,8 +141,6 @@ test("CloudForce migration preserves redirects and the original policy snapshot"
 });
 
 test("primary navigation, section state, and shared footer stay canonical", async () => {
-  // Store stays hidden until store.ames.consulting serves HTTPS (see STORE_LINK_ENABLED
-  // in scripts/apply-shared-ui.mjs); restore it here when the link returns.
   const expectedLabels = ["Home", "Work", "Services", "Writing", "About", "Testimonials", "Contact"];
   for (const file of PUBLIC_HTML_FILES.filter((entry) => entry !== "404.html")) {
     const html = await read(file);

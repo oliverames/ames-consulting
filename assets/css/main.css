@@ -1,4 +1,3 @@
-/* Registered custom properties for smooth color transitions between modes */
 @property --surface-0 {
   syntax: "<color>";
   inherits: true;
@@ -634,7 +633,6 @@
   }
 }
 
-/* Evidence-backed portfolio pages */
 @layer components {
   .home-paths .path-row {
     opacity: 1;
@@ -2283,29 +2281,24 @@
   :root {
     color-scheme: light dark;
 
-    /* Typography */
     --font-heading: "Barlow Condensed", "Arial Narrow", sans-serif;
     --font-body: "Lora", "Georgia", serif;
     --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-    /* Spacing — ~40% increase on space-4 and space-5 */
     --space-1: clamp(0.4rem, 0.5vw, 0.6rem);
     --space-2: clamp(0.8rem, 1vw, 1rem);
     --space-3: clamp(1.2rem, 1.5vw, 1.5rem);
     --space-4: clamp(2.4rem, 3vw, 3.2rem);
     --space-5: clamp(3.2rem, 4vw, 4.8rem);
 
-    /* Radii — editorial */
     --radius-sm: 0.25rem;
     --radius-md: 0.5rem;
     --radius-lg: 0.75rem;
     --radius-card: 12px;
 
-    /* Measures — 69rem = 1100px to match brand-home page width */
     --measure-wide: min(69rem, 92vw);
     --measure-reading: min(65ch, 92vw);
 
-    /* Shadows — Drafts Capture layered system */
     --shadow-card:
       0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.07),
       0 8px 24px rgba(0, 0, 0, 0.05);
@@ -2314,12 +2307,9 @@
       0 14px 36px rgba(0, 0, 0, 0.08);
     --shadow-photo: 0 2px 8px rgba(0, 0, 0, 0.08);
 
-    /* Transition */
     --transition-snappy: 0.12s ease;
 
-    /* Gradient accent + display type scale (Stripe-extension tier) */
     --accent-plum: #7a3a5e;
-    /* Stops hold >=3:1 contrast on --surface-0 so clipped display text stays legible */
     --web-gradient-hero: linear-gradient(
       120deg,
       #b06612 0%,
@@ -2338,7 +2328,6 @@
     --motion-snap: 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
-  /* ─── Light Mode ─── */
   :root,
   [data-theme="light"] {
     --surface-0: #faf8f5;
@@ -2366,7 +2355,6 @@
     }
   }
 
-  /* ─── Dark Mode ─── */
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --surface-0: #1c2929;
@@ -2515,10 +2503,6 @@
 }
 
 @layer layout {
-  /* ─── Site Header ─── */
-  /* Default state (top of page): fully transparent — no blur, no shadow.   */
-  /* Once content scrolls under the header, an inline JS handler toggles    */
-  /* [data-scrolled] and the blur/background/shadow fade in via transition. */
   .site-header {
     position: sticky;
     top: 0;
@@ -2624,14 +2608,12 @@
     }
   }
 
-  /* ─── Main Content ─── */
   main {
     width: var(--measure-wide);
     margin-inline: auto;
     padding-block-end: var(--space-4);
   }
 
-  /* ─── Dark Site Footer (Slide Deck end-slide pattern) ─── */
   .site-footer {
     background: var(--surface-deep);
     color: #faf8f5;
@@ -2813,7 +2795,6 @@
     fill: currentColor;
   }
 
-  /* ─── Home: Hero Card ─── */
   .hero {
     position: relative;
     isolation: isolate;
@@ -2967,9 +2948,7 @@
     filter: grayscale(1) contrast(1.08) brightness(1.06);
   }
 
-  /* Copy must stop short of the absolutely-positioned portrait. The three
-     clamps mirror .hero padding-inline, .hero__portrait inset-right, and
-     .hero__portrait width — keep them in sync if those change. */
+  /* The clamps mirror .hero padding-inline and the portrait inset and width. */
   .hero h1,
   .hero .hero__sub {
     max-width: min(
@@ -3169,7 +3148,6 @@
 
   }
 
-  /* ─── Home: Paths ─── */
   .home-paths {
     display: grid;
     gap: var(--space-5);
@@ -3182,7 +3160,6 @@
     gap: var(--space-2);
   }
 
-  /* Editorial text strip (used in Links row, blog noscript) */
   .path-strip > p {
     font-family: var(--font-body);
     font-size: 1rem;
@@ -3198,16 +3175,10 @@
     overflow-x: auto;
     scroll-snap-type: x proximity;
     scroll-padding-inline: 1.5rem;
-    /* Reserve space inside the scroll container so card shadows + hover lift
-       are not clipped at the top/bottom or left/right edges.
-       Vertical: 0.75rem top, 2rem bottom (covers 0 14px 36px hover shadow).
-       Horizontal: 1.5rem each side (covers shadow blur radius extending sideways
-       from first/last tile when scrolled to either extreme). */
+    /* Padding keeps card shadows unclipped; the negative margin restores alignment. */
     padding-block: 0.75rem 2rem;
     padding-inline: 1.5rem;
     margin-inline: -1.5rem;
-    /* Negative margin compensates so the visible content still aligns to the
-       same left/right edges as surrounding sections. */
   }
 
   .path-thumb {
@@ -3326,7 +3297,6 @@
     transform: translateX(2px);
   }
 
-  /* ─── Page Header ─── */
   .page-header {
     padding: var(--space-2) 0 var(--space-4);
   }
@@ -3338,7 +3308,6 @@
     letter-spacing: var(--web-tracking-display);
   }
 
-  /* ─── Work Index ─── */
   .work-category {
     margin-bottom: var(--space-4);
   }
@@ -3442,8 +3411,6 @@
 
   
 
-  /* ─── Blog Stream (existing) ─── */
-  /* ─── Photography Gallery ─── */
   .photo-gallery {
     display: grid;
     gap: var(--space-4);
@@ -3490,7 +3457,6 @@
 }
 
 @layer components {
-  /* ─── Nav Links ─── */
   .site-nav a {
     display: inline-block;
     text-decoration: none;
@@ -3521,7 +3487,6 @@
     }
   }
 
-  /* ─── Path Row (home page) ─── */
   .path-row h2 {
     font-weight: 700;
     font-size: 1.3rem;
@@ -3542,7 +3507,6 @@
     }
   }
 
-  /* ─── Work List Items ─── */
   .work-item {
     display: grid;
     align-content: start;
@@ -3584,7 +3548,6 @@
     background: color-mix(in srgb, var(--accent) 12%, transparent);
   }
 
-  /* Selected filter reads stronger than hover: solid border + deeper fill */
   .work-filters a[aria-current="true"] {
     border-color: var(--accent);
     background: color-mix(in srgb, var(--accent) 28%, transparent);
@@ -4061,8 +4024,6 @@
     background: var(--accent);
     border: 1px solid var(--accent);
     border-radius: var(--radius-pill);
-    /* Constant ink on the gold fill: 7.4:1 in light mode, where the themed
-       --surface-0 text measured ~1.9:1. */
     color: var(--surface-deep);
     box-shadow: 0 1px 3px rgba(245, 165, 66, 0.3);
     transition:
@@ -4071,7 +4032,6 @@
       box-shadow var(--transition-snappy);
 
     &:hover {
-      /* Darkened red keeps paper text at ~5.2:1; the raw accent red is 3.99. */
       background: color-mix(in srgb, var(--accent-hover) 85%, black);
       border-color: color-mix(in srgb, var(--accent-hover) 85%, black);
       color: #faf8f5;
@@ -4095,8 +4055,6 @@
     display: none;
   }
 
-  /* Mix toward the theme foreground (not black) so the tones stay legible on
-     dark surfaces too. */
   .contact-form-status[data-tone="ok"] {
     color: color-mix(in oklch, green 55%, var(--text-0));
   }
@@ -5165,7 +5123,6 @@
     }
   }
 
-  /* ─── Buttons ─── */
   .btn {
     font-family: var(--font-heading);
     font-weight: 600;
@@ -5181,7 +5138,6 @@
       color var(--motion-snap),
       border-color var(--motion-snap);
     border: 1px solid transparent;
-    /* Neutralize the UA default so <button class="btn"> matches <a class="btn"> */
     background: transparent;
     cursor: pointer;
   }
@@ -5210,7 +5166,6 @@
     }
   }
 
-  /* ─── Practice Cards ─── */
   .practice-section {
     margin-top: var(--space-5);
   }

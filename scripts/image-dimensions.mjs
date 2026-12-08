@@ -1,7 +1,3 @@
-// Shared intrinsic-image measurement used by apply-image-dimensions.mjs and
-// apply-seo.mjs (og:image:width/height). Pure-JS header parsing so builds
-// never depend on native image tooling.
-
 import { readFile } from "node:fs/promises";
 
 export function webpDimensions(buffer) {

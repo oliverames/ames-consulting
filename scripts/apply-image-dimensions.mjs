@@ -1,11 +1,5 @@
 #!/usr/bin/env node
 
-// Injects intrinsic width/height attributes into <img> tags that lack them so
-// every page reserves layout space before images load (CLS prevention).
-// Runs after the generators in build:site, so generated markup does not need
-// to carry dimensions itself. Idempotent: tags that already have both
-// attributes are left untouched.
-
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join, relative, sep } from "node:path";
 import { imageDimensions } from "./image-dimensions.mjs";
@@ -13,8 +7,6 @@ import { projectRootFromScriptUrl } from "./script-paths.mjs";
 
 const root = projectRootFromScriptUrl(import.meta.url);
 
-// Keep in sync with apply-shared-ui.mjs, apply-seo.mjs, and
-// validate-structured-data.mjs.
 const EXCLUDED_DIRS = new Set(["node_modules", "_site", ".git", "playwright-report", "test-results", "output"]);
 
 async function collectHtml(directory) {

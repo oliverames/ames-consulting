@@ -2,9 +2,6 @@ export const RETIRED_ROUTE_PREFIXES = Object.freeze([
   "work/beta-andrew/",
   "work/beta-emma/",
   "work/beta-ethan/",
-  // EastRise, VSECU, and Blue Cross Vermont project pages were removed on
-  // 2026-09-23 so Oliver can rebuild them. Delete an entry here before
-  // republishing a page at the same route.
   "work/arrayrx-press-conference-2026/",
   "work/be-well-at-work-2026/",
   "work/blue-cross-portraits/",
@@ -64,8 +61,6 @@ export const PRIVATE_RUNTIME_PATHS = Object.freeze([
   "assets/js/construction-gate.js",
 ]);
 
-// The retired assets/images/work/portraits/ prefix now covers the former
-// beth-roberts responsive variants.
 export const BLOCKED_PUBLIC_FILE_STEMS = Object.freeze([]);
 
 export const BLOCKED_PUBLIC_PREFIXES = Object.freeze([

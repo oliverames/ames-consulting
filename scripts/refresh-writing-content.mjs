@@ -8,7 +8,6 @@ import sharp from "sharp";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const exec = promisify(execFile);
-// One hung feed API should fail loudly instead of stalling the whole refresh.
 const FETCH_TIMEOUT_MS = 30_000;
 const linkedInProfileUrl = "https://www.linkedin.com/in/oliverames";
 

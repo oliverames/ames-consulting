@@ -59,10 +59,6 @@ const legacyCardCopy = new Map([
   ["connecticut-college/", ["Connecticut College", "I wrote college blogs and social content, covered donor events, and worked on a major website redesign."]],
 ]);
 
-// Must tolerate every artifact of this script's own previous run: the framing
-// paragraph inserted after the heading, the filters nav, and the filter
-// status element. Otherwise the second build silently freezes all curated
-// ordering, descriptions, and organization tagging.
 const campaignSectionPattern = /(<section class="work-category">\s*<h2(?: id="project-list-title")?>(?:Campaigns and series|All projects|Projects)<\/h2>(?:<p class="work-category__framing">[\s\S]*?<\/p>)?(?:<nav class="work-filters"[\s\S]*?<\/nav>)?(?:<p class="work-filter-status" id="work-filter-status" hidden><\/p>)?\s*<div class="work-list">)([\s\S]*?)(\s*<\/div>\s*<\/section>)/;
 const earlierSectionPattern = /<section class="work-category work-category--earlier">\s*<h2>(?:Earlier work|Legacy work)<\/h2>\s*<div class="work-list">([\s\S]*?)\s*<\/div>\s*<\/section>/;
 if (!html.includes('href="neg-ecp-conference-2026/"')) {
@@ -77,9 +73,7 @@ if (!campaignMatch) {
 }
 
 if (campaignMatch) {
-  // Remove the original earlier/legacy section before the campaign rewrite
-  // appends a fresh Legacy section; replacing afterwards would delete the
-  // freshly built section (the first match) and keep the stale one.
+  // Runs before the campaign rewrite; afterwards the first match is the fresh Legacy section.
   if (earlierMatch) html = html.replace(earlierSectionPattern, "");
   const cards = [...`${campaignMatch[2]}${earlierMatch?.[1] ?? ""}`.matchAll(/<a class="work-item"[^>]*href="([^"]+)"[\s\S]*?<\/a\s*>/g)]
     .map((match) => ({ href: match[1], html: match[0] }));
@@ -104,13 +98,8 @@ if (campaignMatch) {
     }
     const feature = featuredImages.get(card.href);
     if (feature) {
-      // Rebuild the whole tag: swapping only src/alt would leave the previous
-      // image's width/height attributes attached to the new file.
-      // apply-image-dimensions.mjs re-measures downstream.
       cardHtml = cardHtml.replace(/<img[^>]*>/, `<img src="${feature[0]}" alt="${feature[1]}" loading="lazy">`);
     }
-    // Strip any credit inserted by a previous run so the description replace
-    // below cannot stack a second credit paragraph.
     cardHtml = cardHtml.replace(/<p class="work-item__credit">[\s\S]*?<\/p>/g, "");
     const credit = consultingHrefs.has(card.href) ? "" : (creditOverridesByHref.get(card.href) || inHouseCredits[organization]);
     if (credit) {
@@ -161,12 +150,7 @@ html = html.replace(/[ \t]+$/gm, "");
 await writeFile(indexPath, html);
 
 
-// apply-shared-ui.mjs later normalizes the colophon and Company column
-// site-wide; this template just needs the same skeleton as its siblings.
 const footer = `<footer class="site-footer"><div class="site-footer__inner"><nav class="site-footer__sitemap" aria-label="Footer"><div><h3>Work by organization</h3><ul><li><a href="../blue-cross-vermont/">Blue Cross Vermont campaigns</a></li><li><a href="../eastrise/">EastRise campaigns</a></li><li><a href="../green-mountain-community-fitness/">Green Mountain Community Fitness</a></li></ul></div><div><h3>Company</h3><ul><li><a href="../">All work</a></li><li><a href="../../blog/">Writing</a></li><li><a href="../../about/">About</a></li><li><a href="../../testimonials/">Testimonials</a></li><li><a href="../../contact/">Contact</a></li></ul></div></nav><div class="site-footer__colophon"><span class="site-footer__monogram" aria-hidden="true">OA</span><p>Photography, communication, and practical technology from Montpelier, Vermont.</p></div></div></footer>`;
-// Head/nav/main chrome mirrors generate-career-work-pages.mjs so these two
-// late-generated pages stay identical to their siblings (CSP, referrer,
-// view-transition, preconnects, ital Lora URL, Testimonials nav, tabindex).
 const page = (slug, eyebrow, title, intro, sections) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="view-transition" content="same-origin"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self'; frame-src https://www.youtube-nocookie.com; form-action 'self';"><title>${title} | Ames Consulting</title><meta name="description" content="${intro}"><meta name="author" content="Oliver Ames"><link rel="canonical" href="https://ames.consulting/work/${slug}/"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Lora:ital,wght@0,400;0,500;1,400&amp;display=swap"><link rel="stylesheet" href="../../assets/css/main.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><nav class="site-header__inner" aria-label="Primary"><a href="../../" class="site-name">ames.consulting</a><ul class="site-nav"><li><a href="../../">Home</a></li><li><a href="../" aria-current="true">Work</a></li><li><a href="../../blog/">Writing</a></li><li><a href="../../about/">About</a></li><li><a href="../../testimonials/">Testimonials</a></li><li><a href="../../contact/">Contact</a></li></ul></nav></header><main id="main-content" tabindex="-1"><header class="case-hero"><p class="eyebrow">${eyebrow}</p><h1>${title}</h1><p>${intro}</p></header>${sections.map(([heading, body]) => `<section class="case-section"><h2>${heading}</h2><div class="case-section__body"><p>${body}</p></div></section>`).join("")}</main>${footer}<script type="module" src="../../assets/js/header-scroll.js"></script></body></html>`;
 
 const pages = [

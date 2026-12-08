@@ -12,9 +12,6 @@ const siteUrl = "https://ames.consulting";
 const defaultImage = `${siteUrl}/assets/images/about/oliver-ames-profile.webp`;
 
 const overrides = {
-  // Ping Warden is sold, so its page is a product page: the title carries the
-  // query a stuttering cloud gamer types, and the schema upgrades to
-  // SoftwareApplication with an offer pointing at the store.
   "/work/ping-warden/": {
     title: "Ping Warden: Fix Mac Cloud Gaming Stutter | Work by Oliver Ames",
     description: "If GeForce NOW or Xbox Cloud Gaming stutters every few seconds on your Mac over Wi-Fi, the cause is usually AWDL. Ping Warden holds it down while you play.",
@@ -107,9 +104,6 @@ function sentenceSafeExcerpt(value, limit) {
     excerpt = candidate;
   }
 
-  // A complete first sentence is more useful than a shorter fragment. This
-  // fallback can exceed the preferred search-snippet length, but it never
-  // publishes a sentence that stops halfway through a thought.
   return excerpt || sentences[0] || normalized;
 }
 
@@ -117,8 +111,6 @@ async function htmlFiles(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
   const files = [];
   for (const entry of entries) {
-    // Keep in sync with apply-shared-ui.mjs, apply-image-dimensions.mjs, and
-    // validate-structured-data.mjs.
     if (["node_modules", ".git", "_site", "playwright-report", "test-results", "output"].includes(entry.name)) continue;
     const path = join(dir, entry.name);
     if (entry.isDirectory()) files.push(...await htmlFiles(path));
@@ -139,9 +131,6 @@ function imageFor(route, html) {
   try { return new URL(match[1], siteUrl).toString(); } catch { return defaultImage; }
 }
 
-// Social crawlers use intrinsic dimensions to render share cards without
-// re-fetching; alt text keeps the card accessible. The URL always maps back
-// into this repository, so an unmeasurable og:image fails the build loudly.
 async function socialImageMeta(route, image, altText) {
   let assetPath;
   try {
@@ -161,8 +150,6 @@ async function socialImageMeta(route, image, altText) {
 function metadataFor(route, html) {
   const h1Match = html.match(/<h1([^>]*)>([\s\S]*?)<\/h1>/i);
   const h1 = text(h1Match?.[2] || "Oliver Ames");
-  // Take the last description on the page: when a stale hand-authored block
-  // coexists with a previously generated one, the generated value is last.
   const oldDescription = [...html.matchAll(/<meta\s[^>]*name="description"[^>]*content="([^"]*)"[^>]*>/gi)].at(-1)?.[1];
   const currentTitle = text(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || "");
   const currentSubject = currentTitle.split(" | ")[0].trim();
@@ -266,12 +253,6 @@ for (const file of await htmlFiles(root)) {
   const socialImage = await socialImageMeta(route, image, metadata.displayTitle);
   let head = headMatch[1];
   head = replaceOrAdd(head, /<title>[\s\S]*?<\/title>/i, `<title>${attr(metadata.title)}</title>`);
-  // Strip every existing description/robots/canonical — including
-  // Prettier-formatted self-closing and multi-line tags — then append exactly
-  // one generated instance, so hand-authored and generated blocks can never
-  // coexist with conflicting values.
-  // Preserve any deliberate noindex directive. Give all other pages the
-  // standard search directives.
   const keepNoindex = hasRobotsDirective(head);
   head = removeMetaByName(head, "description");
   head = removeMetaByName(head, "robots");

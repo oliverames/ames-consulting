@@ -28,9 +28,6 @@ const gmcfInstitution = `<a class="work-item" href="green-mountain-community-fit
 
 const sourceLink = (href, label) => `<a href="${href}" rel="noopener">${label}</a>`;
 
-// refine-work.mjs (which runs later in build:site and whose output is
-// committed) renames these section headings, so every pattern must match both
-// the original and the refined state or the surgery silently no-ops.
 const headingAliases = {
   "Campaigns and series": ["Campaigns and series", "Projects"],
   "Earlier work": ["Earlier work", "Legacy work"],
@@ -161,8 +158,6 @@ const currentCategories = /<section class="work-category"><h2>Client and institu
 if (legacyProof.test(workIndex) || currentCategories.test(workIndex)) {
   workIndex = workIndex.replace(legacyProof.test(workIndex) ? legacyProof : currentCategories, `${institutional}${earlier}`);
 } else if (!workIndex.includes('id="project-list-title"')) {
-  // In the refined layout (refine-work.mjs) these sections were merged into
-  // "Projects"/"Legacy work" — only warn when neither format is present.
   console.warn("generate-career-work-pages: neither the legacy nor the refined work-index layout was found; institutional/earlier sections not rebuilt.");
 }
 if (!workIndex.includes('href="sweat-heart-throwdown/"')) {
@@ -184,17 +179,12 @@ workIndex = workIndex
   .replace("../assets/images/work/gmcf/bike-fitting/dsc09620.webp", "../assets/images/work/gmcf/bike-fitting-card.webp")
   .replace("../assets/images/work/gmcf/sweat-heart/dsc01706.webp", "../assets/images/work/gmcf/gmcf-card.webp");
 workIndex = sortWorkSection(workIndex, "Campaigns and series");
-// In the refined layout these cards live inside "Projects" and refine-work
-// owns their ordering; only sort when the legacy section actually exists.
 if (workIndex.includes("<h2>Client and institutional work</h2>")) {
   workIndex = sortWorkSection(workIndex, "Client and institutional work");
 }
 workIndex = sortWorkSection(workIndex, "Earlier work");
 await writeFile(workIndexPath, workIndex);
 
-// Hub pages exist for some organizations but sit outside the curated work
-// index; these closers give every published hub at least one inbound link
-// without touching index curation.
 const pageOutros = new Map([
   ["flight-paths", ["More with BETA Technologies", `<p>Flight Paths is part of my ongoing <a href="../beta-technologies/">BETA Technologies coverage</a>. Watch <a href="../flight-paths-andrew/">Andrew’s episode</a> next.</p>`]],
   ["flight-paths-andrew", ["More with BETA Technologies", `<p>Flight Paths is part of my ongoing <a href="../beta-technologies/">BETA Technologies coverage</a>. Watch <a href="../flight-paths/">Emma’s episode</a> next.</p>`]],

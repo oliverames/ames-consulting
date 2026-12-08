@@ -7,8 +7,6 @@ import { SERVICES } from "./site-taxonomy.mjs";
 const path = new URL("../index.html", import.meta.url);
 let html = await readFile(path, "utf8");
 
-// EastRise results stay on the homepage, but their project pages were retired;
-// the About page carries the same figures in its career history.
 for (const href of ["eastrise/", "taylor-hoar-racing/", "eastrise-writing/"]) {
   html = html.replaceAll(`<a class="proof__link" href="work/${href}"`, '<a class="proof__link" href="about/"');
 }

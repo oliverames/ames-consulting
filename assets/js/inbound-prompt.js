@@ -72,7 +72,6 @@ function wasRecentlyDismissed() {
 
 function scrollProgress() {
   const available = document.documentElement.scrollHeight - innerHeight;
-  // A page that cannot scroll counts as unscrolled, not fully scrolled.
   return available <= 0 ? 0 : scrollY / available;
 }
 
@@ -135,7 +134,6 @@ function initInboundPrompt() {
   const open = ({ automatic = false } = {}) => {
     if (dialog.open) return;
     if (automatic && wasRecentlyDismissed()) return;
-    // Never stack over another open dialog, such as the image viewer.
     if (anotherDialogIsOpen(dialog)) return;
     dialog.showModal();
     document.documentElement.classList.add("has-open-dialog");

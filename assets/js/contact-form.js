@@ -135,9 +135,6 @@ async function initContactForm() {
   }
 
   startedAtInput.value = String(Date.now());
-  // Keep these listeners available so a transient script error can retry on
-  // the visitor's next interaction. requestTurnstile remains idempotent after
-  // either a successful load or an in-flight request.
   form.addEventListener("focusin", requestTurnstile);
   form.addEventListener("pointerdown", requestTurnstile);
   form.addEventListener("invalid", (event) => {
@@ -181,7 +178,6 @@ async function initContactForm() {
     const now = Date.now();
 
     if (honeypotInput.value.trim().length > 0) {
-      // Likely bot. Pretend success while dropping the payload.
       setStatus(status, config.contactFormSuccessMessage || "Thanks, your message was sent.", "ok");
       form.reset();
       clearValidation(form);
@@ -249,9 +245,7 @@ async function initContactForm() {
         ? "Please complete the spam protection check and try again."
         : "Message could not be sent right now. Please try again shortly.";
       setStatus(status, message, "error");
-      // Turnstile tokens are single-use and the server consumes them before
-      // sending mail, so a failed submission must mint a fresh token or every
-      // retry fails spam verification.
+      // Turnstile tokens are single-use: a failed submission needs a fresh one.
       window.turnstile?.reset();
     } finally {
       window.clearTimeout(submissionTimeout);

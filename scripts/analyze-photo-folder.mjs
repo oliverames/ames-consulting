@@ -1,10 +1,5 @@
 #!/usr/bin/env node
 
-/**
- * Analyze a photo folder and suggest shoot groupings
- * Usage: node scripts/analyze-photo-folder.mjs <folder-path>
- */
-
 import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -24,7 +19,6 @@ async function analyzeFolder(path) {
 
     console.log(`\n📸 Found ${imageFiles.length} images in folder\n`);
 
-    // Get file stats
     const fileStats = await Promise.all(
       imageFiles.map(async (filename) => {
         const stats = await stat(join(path, filename));
@@ -36,10 +30,8 @@ async function analyzeFolder(path) {
       })
     );
 
-    // Sort by modification time
     fileStats.sort((a, b) => a.mtime - b.mtime);
 
-    // Group by date
     const byDate = new Map();
     fileStats.forEach((file) => {
       const dateKey = file.mtime.toISOString().split("T")[0];
@@ -57,7 +49,6 @@ async function analyzeFolder(path) {
       console.log(`  Last: ${files[files.length - 1].filename}`);
     }
 
-    // Suggest groupings (split into roughly equal thirds)
     const thirdSize = Math.ceil(fileStats.length / 3);
     console.log(`\n\n💡 Suggested 3-shoot grouping (${thirdSize} images each):`);
     console.log("─".repeat(60));

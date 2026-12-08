@@ -933,8 +933,6 @@ test("Writing uses social cards and opens long-form posts on-site", async ({
 }) => {
   const writingFeed = await readWritingFeed();
   const isLongForm = (post) => post.platforms.includes("Micro.blog") && (post.title || (post.text || "").length >= 800);
-  // Mirror the generator: the past-year window anchors on refreshedAt, not
-  // the wall clock, so this expectation stays stable across days.
   const oneYearAgo = new Date(writingFeed.refreshedAt);
   oneYearAgo.setUTCFullYear(oneYearAgo.getUTCFullYear() - 1);
   const expectedLinkedInPosts = writingFeed.posts.filter(
@@ -1169,9 +1167,6 @@ test("photo project cards scrub galleries horizontally and restore their pinned 
   expect(box).not.toBeNull();
   await page.mouse.move(box.x + 8, box.y + box.height / 2);
   await expect(image).toHaveAttribute("data-gallery-scrub-ready", "");
-  // One scrub step must advance to a different photograph. In the deploy
-  // artifact, currentSrc is a responsive derivative of the authored src and
-  // must not become a duplicate first frame.
   await page.mouse.move(box.x + 70, box.y + box.height / 2, { steps: 4 });
   await expect.poll(() => image.getAttribute("src")).not.toBe(pinnedSource);
 

@@ -139,10 +139,6 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "Please complete every field" }, 400);
   }
 
-  // startedAt comes from the visitor's clock, so a minimum-fill-time check here
-  // false-rejects honest visitors whose clocks run ahead of the server. The
-  // client enforces the minimum fill time against its own clock; the server
-  // only rejects timestamps outside a plausible skew window.
   const startedAt = Number(data.get("startedAt") || 0);
   const fillTime = Date.now() - startedAt;
   if (!Number.isFinite(startedAt) || startedAt <= 0 || fillTime < -MAX_CLOCK_SKEW_MS || fillTime > MAX_FILL_MS) {
@@ -192,8 +188,6 @@ export async function onRequestPost({ request, env }) {
       body: serializedEmail
     });
   } catch (error) {
-    // A lost inquiry is worth knowing about. The error is a network or timeout failure and
-    // carries none of the message; Sentry's beforeSend scrubs it again.
     Sentry.captureException(error);
     return json({ error: "Message could not be sent" }, 502);
   }

@@ -4,12 +4,8 @@ const labels = {
 };
 
 const organization = new URLSearchParams(window.location.search).get("organization");
-// Object.hasOwn keeps inherited names such as "toString" from masquerading as
-// filters; an unrecognized value falls back to the unfiltered view.
 const label = Object.hasOwn(labels, organization ?? "") ? labels[organization] : undefined;
 
-// An unrecognized ?organization= value falls back to the unfiltered view, so
-// "All" stays marked current rather than leaving no filter highlighted.
 const activeFilter = label ? organization : "all";
 for (const link of document.querySelectorAll("[data-work-filter]")) {
   if (link.dataset.workFilter === activeFilter) link.setAttribute("aria-current", "true");

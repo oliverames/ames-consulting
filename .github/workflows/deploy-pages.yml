@@ -40,9 +40,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Deploy the bytes the quality gate tested (uploaded by ci-quality's
-      # e2e-and-a11y job in this same run) rather than rebuilding, so
-      # cross-runner drift can never diverge tested from deployed content.
       - name: Download tested site artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:

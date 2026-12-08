@@ -48,7 +48,6 @@ async function getKnownRoutes(siteUrl, outDir) {
       const fullPath = path.join(dir, entry.name);
       if (entry.isDirectory()) await visit(fullPath);
       else if (entry.name === "index.html") {
-        // Pages marked noindex must not be advertised to crawlers.
         const html = await readFile(fullPath, "utf8");
         if (hasRobotsDirective(html)) continue;
         const relativePath = path.relative(outDir, fullPath).split(path.sep).join("/").replace(/index\.html$/, "");

@@ -66,8 +66,6 @@ export function publicationBoundary({ request, next }) {
   });
 }
 
-// Sentry runs first so it sees errors from the boundary and every Function behind it; see
-// scripts/sentry-options.mjs for what an event may and may not contain.
 export const onRequest = [
   Sentry.sentryPagesPlugin((context) => sentryOptions(context.env)),
   publicationBoundary,

@@ -259,7 +259,6 @@ for (const post of writingFeed.posts || []) {
   }
 }
 
-// Poster for the EastRise member film shared in a retained LinkedIn writing card.
 assets["assets/images/work/campaigns/will-barbecue.webp"] = {
   source_url: "https://www.youtube.com/watch?v=fAF3x-Iu2Bo",
   source_channel: "YouTube",

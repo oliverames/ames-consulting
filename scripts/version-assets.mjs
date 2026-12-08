@@ -2,8 +2,6 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 
-// Version only local JS/CSS references. Preserve page-relative paths and any
-// existing query/fragment while replacing our version instead of appending it.
 export async function versionAssetReferences(html, pagePath, root) {
   const origin = "https://build.invalid";
   const pageUrl = new URL(pagePath, `${origin}/`);

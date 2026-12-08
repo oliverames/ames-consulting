@@ -35,8 +35,6 @@ const networks = [
 const icon = (brand) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="${brand.path}"></path></svg><span class="visually-hidden">${brand.title}</span>`;
 
 function decorateNetworkAnchors(html) {
-  // Tolerates Prettier-formatted anchors (newlines inside the tag and around
-  // the label), which the previous single-line pattern silently skipped.
   return html.replace(/<a href="([^"]+)"([^>]*)>\s*(GitHub|LinkedIn|Micro\.blog|Mastodon|Bluesky|Threads|Instagram)\s*<\/a\s*>/g, (match, href, attrs) => {
     const brand = networks.find(([host]) => href.includes(host))?.[1];
     if (!brand) return match;
@@ -45,8 +43,6 @@ function decorateNetworkAnchors(html) {
 }
 
 function addIcons(html) {
-  // Keep network icons in profile controls. Inline prose links retain their
-  // visible text, underline, and surrounding context.
   return html.replace(
     /<(ul|nav)\b[^>]*class="[^"]*(?:site-footer__social|profile-links)[^"]*"[^>]*>[\s\S]*?<\/\1>|<(?:aside|section) class="about-contact-card">[\s\S]*?<\/(?:aside|section)>/g,
     decorateNetworkAnchors,
@@ -65,10 +61,6 @@ const socialProfiles = [
 
 const firmDescription = "My name is Oliver. Ames Consulting is my photography and communications practice in Montpelier, Vermont. I also build websites and apps when a project needs them.";
 
-// Rebuild the footer colophon canonically on every page. Generators had
-// drifted into three variants (full 7-icon, GitHub+LinkedIn only, and a
-// minimal no-social version); one deterministic rebuild ends the drift.
-// Text links here are converted to SVG icons by the addIcons pass.
 function normalizeColophon(html) {
   const socialList = socialProfiles
     .map(([title, href]) => `<li><a href="${href}" rel="me noopener">${title}</a></li>`)
@@ -82,18 +74,9 @@ function normalizeColophon(html) {
   );
 }
 
-// The Gumroad storefront lives on its own subdomain (DNS-only CNAME to
-// domains.gumroad.com), so the Store item is an absolute link that never
-// carries aria-current.
-// Hidden since 2026-09-23: ames.consulting is HSTS-preloaded with
-// includeSubDomains and Gumroad has not issued the subdomain's certificate,
-// so every browser refuses the store. Flip this back once HTTPS works.
 const STORE_URL = "https://store.ames.consulting/";
 const STORE_LINK_ENABLED = false;
 
-// Every page's primary nav and footer Company column carry the same items.
-// Late-running page rewrites (refine-work) used to drop the Testimonials
-// entry that generate-testimonials added earlier in the build.
 function normalizeNavAndCompany(html, base, file) {
   const page = relative(root, file).split(sep).join("/");
   const topLevel = page === "index.html"
@@ -148,19 +131,12 @@ function normalizeNavAndCompany(html, base, file) {
   return out;
 }
 
-// The Google tag (GA4) belongs near the top of every <head>. The config
-// script path is the idempotence key and is rewritten for the page depth so a
-// page that moves keeps a working reference. Pages still carrying the earlier
-// two-script form (Google's loader inline in the HTML) are migrated to the
-// single guarded script.
 function ensureGoogleTag(html, base) {
   const markup = googleTagMarkup(base);
   const existing = new RegExp(
     `(?:<script async src="https://www\\.googletagmanager\\.com/gtag/js\\?id=[^"]+"></script>)?<script src="[^"]*${GOOGLE_TAG_CONFIG_PATH.replaceAll(".", "\\.")}(?:\\?[^"]*)?"></script>`,
   );
   if (existing.test(html)) return html.replace(existing, markup);
-  // Google asks for the tag "immediately after <head>", but the charset
-  // declaration has to stay first, so the tag follows it.
   const charset = /(<meta charset="utf-8"\s*\/?>)(\s*)/i;
   if (!charset.test(html)) {
     console.warn(`apply-shared-ui: no <meta charset> found, Google tag not injected: ${html.slice(0, 80)}`);
@@ -169,8 +145,6 @@ function ensureGoogleTag(html, base) {
   return html.replace(charset, (match, tag, whitespace) => `${tag}${whitespace}${markup}${whitespace}`);
 }
 
-// Every page carries a meta CSP that must also admit the Google tag hosts;
-// the generators emit the pre-analytics policy, so widen it here.
 function ensureGoogleTagCsp(html) {
   const pattern = /(<meta\s+http-equiv="Content-Security-Policy"\s+content=")([^"]*)(")/;
   if (!pattern.test(html)) {
@@ -180,8 +154,6 @@ function ensureGoogleTagCsp(html) {
   return html.replace(pattern, (match, open, policy, close) => `${open}${withGoogleTagCsp(policy)}${close}`);
 }
 
-// Pages that load Google Fonts CSS need the matching preconnect hints; six
-// generator templates drifted apart on this.
 function ensureFontPreconnects(html) {
   if (!html.includes("fonts.googleapis.com/css2")) return html;
   if (html.includes('rel="preconnect" href="https://fonts.googleapis.com"')) return html;
@@ -191,8 +163,6 @@ function ensureFontPreconnects(html) {
   );
 }
 
-// Generator templates escaped ampersands in the Google Fonts URL except a
-// handful of hand-refined pages; normalize so every page carries one form.
 function normalizeFontHrefAmpersands(html) {
   return html.replace(
     /(<link\b[^>]*href="https:\/\/fonts\.googleapis\.com\/css2[^"]*")/gi,
@@ -208,9 +178,6 @@ function ensureFavicon(html, href) {
   return html.replace("</head>", `${favicon}</head>`);
 }
 
-// Browser-chrome tint follows the page surface tokens in main.css:
-// warm paper in light mode, deep slate in dark mode. The site has no
-// manual theme toggle, so prefers-color-scheme is the only signal.
 function ensureThemeColor(html) {
   const canonical = '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ede8e0"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#232f2f">';
   return html
@@ -358,9 +325,6 @@ function addProvenanceDisclosure(html, file) {
   return cleaned.replace("</main>", `<footer class="asset-provenance" aria-label="Image provenance"><h2>Image provenance</h2><ul>${items}</ul></footer></main>`);
 }
 
-// Shared with apply-image-dimensions.mjs, apply-seo.mjs, and
-// validate-structured-data.mjs — keep the four lists identical so no sweeper
-// ever mutates a Playwright report or scratch output.
 const EXCLUDED_DIRS = new Set(["node_modules", "_site", ".git", ".lighthouseci", "playwright-report", "test-results", "output"]);
 
 async function collectHtml(directory) {

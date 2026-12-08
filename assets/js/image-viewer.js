@@ -1,24 +1,3 @@
-// Lightweight image viewer used across the site.
-//
-// Two ways to use this module:
-//
-// 1) Auto-init. Load it as a top-level module on any page that has content
-//    images you want to make zoomable:
-//
-//      <script type="module" src="<relative-path>/assets/js/image-viewer.js"></script>
-//
-//    On DOMContentLoaded the script will:
-//      - inject a <dialog id="image-viewer"> if the page doesn't already
-//        contain one
-//      - decorate every <img> inside <main>, <article>, or [data-zoomable]
-//        (skipping anything wrapped in an <a> so links keep navigating)
-//      - wire global click and keyboard handlers
-//
-// 2) Manual import. Other modules can import the named
-//    helpers directly. The wiring functions are idempotent — calling them
-//    a second time after auto-init is a no-op — so importers don't need to
-//    coordinate with the auto-init.
-
 let wiredViewer = false;
 let wiredAssetProtection = false;
 
@@ -57,8 +36,6 @@ function buildViewerDialog() {
   const image = document.createElement("img");
   image.id = "image-viewer-image";
   image.className = "protected-asset";
-  // No src until an image opens: src="" resolves to the page URL and fires a
-  // spurious request in some browsers.
   image.alt = "";
   image.setAttribute("draggable", "false");
 
@@ -100,8 +77,6 @@ export function ensureViewerDialog() {
 export function decorateContentMedia(container) {
   if (!container) return;
   container.querySelectorAll("img").forEach((image) => {
-    // Skip the viewer's own image, images that opt out, and images wrapped in
-    // a link (those should keep navigating, not zoom).
     if (image.closest("#image-viewer")) return;
     if (image.dataset.noZoom != null) return;
     if (image.closest("a")) return;
@@ -262,15 +237,9 @@ export function wireAssetProtection() {
   });
 }
 
-// Auto-init once the DOM is ready. Other modules that import named helpers
-// get the same wiring without doubled-up event listeners thanks to the
-// idempotency flags above.
 function autoInit() {
   ensureViewerDialog();
 
-  // Decorate images in the main content areas. Header/nav/footer are
-  // intentionally excluded because they hold logos, social icons, and
-  // similar non-content imagery.
   document
     .querySelectorAll("main, article, [data-zoomable]")
     .forEach((container) => decorateContentMedia(container));

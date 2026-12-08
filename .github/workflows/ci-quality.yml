@@ -32,8 +32,6 @@ jobs:
       - name: Run source quality checks
         run: npm run check:all
 
-      # Explicit build so the artifact checks below never depend on _site
-      # being left behind as a side effect of the idempotence verifier.
       - name: Build deployable site
         run: npm run build:site
 
@@ -50,15 +48,11 @@ jobs:
     runs-on: ubuntu-latest
     needs: static-checks
     timeout-minutes: 30
-    # Includes the exact locked browser and OS dependencies; avoids a live apt
-    # mirror dependency during every test run. Update with @playwright/test.
     container:
       image: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:47b510dd9230bf0b9bfc9b20102241e577ea7a99334ab4c3ca19f19770e9b8ea
       options: --ipc=host
     env:
       PLAYWRIGHT_DOCKER_VERSION: '1.64.1'
-      # The runner mounts this checkout with a different owner in the container.
-      # Trust only this workspace, without changing the host Git configuration.
       GIT_CONFIG_COUNT: '1'
       GIT_CONFIG_KEY_0: safe.directory
       GIT_CONFIG_VALUE_0: ${{ github.workspace }}
@@ -97,8 +91,6 @@ jobs:
       - name: Test deployable site in Chromium
         run: npm run test:site
 
-      # Promote the exact bytes the artifact suite just exercised; the
-      # deploy workflow deploys this artifact instead of rebuilding.
       - name: Upload tested site artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

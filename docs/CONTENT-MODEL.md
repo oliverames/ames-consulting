@@ -1,7 +1,6 @@
 # Content Model
 
-There is no runtime `Post` schema and no source-adapter layer. That JSON-feed
-architecture was removed. Content lives in per-area JSON files under
+Content lives in per-area JSON files under
 `assets/data/`. Some are source data, while others are generated manifests that
 feed later build stages. See `docs/ARCHITECTURE.md` for the build chain.
 
@@ -41,7 +40,7 @@ declared order policy.
 ## Media provenance
 
 `media-provenance.json` and `media-provenance-missing.json` are generated files.
-Do not edit them by hand. Put verified corrections in
+Put verified corrections in
 `media-provenance-evidence.json`. Its evidence values have these meanings:
 
 - `private_archive_capture`: The exact date or source appears in a private archive capture kept outside the repository.

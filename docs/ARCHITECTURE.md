@@ -2,7 +2,7 @@
 
 ## Goal
 
-A durable static-site baseline where every page is plain, committed HTML — no client-side content pipeline, no runtime data fetch for page content.
+A static site where every page is plain, committed HTML, with no client-side content pipeline and no runtime data fetch for page content.
 
 ## Build Model
 
@@ -13,7 +13,7 @@ A durable static-site baseline where every page is plain, committed HTML — no 
 5. `apply-seo.mjs` derives title/description/canonical/OG/Twitter meta and JSON-LD from each page's real `<h1>`, replacing any hand-authored or previously generated meta rather than appending alongside it.
 6. `build-site.mjs` recreates `_site/` from the explicit route and runtime-file allowlists in `publication-policy.mjs`. It copies only referenced WebP images under approved public prefixes, then optimizes those images and generates `_routes.json`, `sitemap.xml`, `robots.txt`, and `llms.txt`. The generated Function routes cover only `/api/*` and denied publication paths.
 
-Because generators mutate the committed source tree, running `build:site` locally produces a dirty git status — that is expected, not a bug.
+Because generators mutate the committed source tree, running `build:site` locally produces a dirty git status.
 
 ## Views
 
@@ -34,11 +34,9 @@ galleries. The event-gallery and gallery-order validators enforce date
 evidence and display policies. Every public gallery must
 declare `data-order-mode` as chronological, reverse-chronological, or editorial.
 
-The EastRise, VSECU, and Blue Cross Vermont project pages, their generators,
-data files, and images were removed on 2026-09-23 for a later rebuild. Their
-routes and image folders stay in the retired lists in
-`scripts/publication-denylist.mjs`, so the live site answers them with an
-uncached 404. Remove a route from that list before republishing it.
+Retired routes and image folders are listed in
+`scripts/publication-denylist.mjs`, and the live site answers them with an
+uncached 404. Remove a route from that list to republish it.
 
 ## Progressive Enhancement
 
@@ -50,4 +48,4 @@ uncached 404. Remove a route from that list before republishing it.
 - Deployed via `.github/workflows/deploy-pages.yml`: `npm run build:site`, then `npx wrangler pages deploy _site` to Cloudflare Pages.
 - Images are served from the same Cloudflare Pages origin as the HTML. The deployment validates the generated artifact before it publishes the site.
 - `functions/_middleware.js` returns uncached 404 responses for withheld, retired, and private runtime paths before Pages can serve an older cached asset. Pages Functions fail closed in production and preview.
-- The site no longer depends on the legacy R2 origins at `assets.ames.consulting` and `assets.amesvt.com`. Scoped Cloudflare URL rewrites return 404 for preserved withheld media, and deployment checks verify denied and active samples on both domains.
+- Scoped Cloudflare URL rewrites return 404 for withheld media on the legacy R2 origins `assets.ames.consulting` and `assets.amesvt.com`, and deployment checks verify both domains.

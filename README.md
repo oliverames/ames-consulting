@@ -67,9 +67,9 @@ Stop the source preview first because both commands use port 4173 by default. `b
 
 [`scripts/publication-policy.mjs`](scripts/publication-policy.mjs) defines the public routes and runtime files. The build copies referenced public images and generates the sitemap, robots policy, and release marker. A scoped Pages Function handles contact requests and uncached 404 responses for withheld or retired paths.
 
-CloudForce is now CloudLink for GeForce NOW. `_redirects` migrates only its two old support/privacy URLs and their no-slash and `index.html` variants to [CloudLink support](https://cloudlink.games/support/) and [CloudLink privacy](https://cloudlink.games/privacy/). Deploy and verify those destinations before publishing these redirects. The app's original content snapshot remains in `assets/data/cloudforce-pages.json` for provenance; it is not published. The old HTML previews and generator have been removed. `_site/` contains only the redirect rules and omits duplicate policy HTML and sitemap entries. RedLink's support and privacy pages stay on this site.
+`_redirects` sends the two former CloudForce support and privacy URLs, with their no-slash and `index.html` variants, to [CloudLink support](https://cloudlink.games/support/) and [CloudLink privacy](https://cloudlink.games/privacy/). RedLink's support and privacy pages stay on this site.
 
-The loopback static preview does not execute Cloudflare's `_redirects` rules. Use the local Wrangler Pages runtime to verify the six HTTP 301 responses and exact `Location` destinations. [Cloudflare's redirect documentation](https://developers.cloudflare.com/pages/configuration/redirects/) explains that these rules override static assets but do not apply to Pages Function routes; the six migrated paths remain outside the Function include list.
+The loopback static preview does not execute Cloudflare's `_redirects` rules. Use the local Wrangler Pages runtime to check the six HTTP 301 responses and their `Location` destinations.
 
 ## Content and Architecture
 
@@ -84,7 +84,7 @@ The loopback static preview does not execute Cloudflare's `_redirects` rules. Us
 | `scripts/build-site.mjs` | Copies the allowlisted deployment artifact into `_site/` |
 | `tests/` | Node checks, browser regressions, and accessibility tests |
 
-Edit a page's generator or data source when it owns the output. The next build can overwrite a direct edit to generated HTML. See [Architecture](docs/ARCHITECTURE.md), [Content Model](docs/CONTENT-MODEL.md), and [Standards Matrix](docs/SPEC-MATRIX.md) for the detailed reference.
+Edit a page's generator or data source when it owns the output. The next build can overwrite a direct edit to generated HTML. See [Architecture](docs/ARCHITECTURE.md) and [Content Model](docs/CONTENT-MODEL.md) for the detailed reference.
 
 ## Configuration
 
@@ -99,7 +99,7 @@ Edit a page's generator or data source when it owns the output. The next build c
 | `PORT` | No | `4173` | Port for `scripts/serve-built-site.mjs` |
 | `SITE_ROOT` | No | `_site` | Directory served by the artifact preview |
 
-Sentry runs first in `functions/_middleware.js` through `sentryPagesPlugin`, so it sees uncaught errors from the publication boundary and the contact Function. The contact Function also reports a failed or refused Resend send, since that loses an inquiry. An event carries only the error, its stack, and the request method and path. `scripts/sentry-options.mjs` turns off the SDK's data collection and strips the request body, headers, cookies, query string, user, IP address, timezone and breadcrumbs, and it cuts long tokens, query strings and email addresses out of error messages, so no visitor's name, address or message reaches Sentry. Tracing is off. The SDK imports `node:async_hooks`, so the Pages project needs the `nodejs_compat` compatibility flag for production and preview before the next deploy; without it the Functions bundle fails to build and the deploy stops. Set the DSN with `op read 'op://Development/Ames Consulting Website Sentry DSN/credential' | npx wrangler pages secret put SENTRY_DSN --project-name ames-consulting`.
+Sentry runs first in `functions/_middleware.js` through `sentryPagesPlugin`, so it sees uncaught errors from the publication boundary and the contact Function. The contact Function also reports a failed or refused Resend send, since that loses an inquiry. An event carries only the error, its stack, and the request method and path. `scripts/sentry-options.mjs` turns off the SDK's data collection and strips the request body, headers, cookies, query string, user, IP address, timezone and breadcrumbs, and it cuts long tokens, query strings and email addresses out of error messages, so no visitor's name, address or message reaches Sentry. Tracing is off. The SDK imports `node:async_hooks`, so the Pages project needs the `nodejs_compat` compatibility flag for production and preview. Set the DSN with `op read 'op://Development/Ames Consulting Website Sentry DSN/credential' | npx wrangler pages secret put SENTRY_DSN --project-name ames-consulting`.
 
 The public Turnstile sitekey is generated into the contact page. The widget loads after the visitor interacts with the form. The server validates the origin, payload, fill time, fields, and Turnstile result before sending through Resend.
 
@@ -126,9 +126,9 @@ The browser suites start their own local servers. Build `_site/` before running 
 
 ## Deployment
 
-The `main` workflow runs the reusable quality gate and Lighthouse checks, then deploys the exact `_site/` artifact that passed the browser suite. It uses Cloudflare Pages project `ames-consulting` and the GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+The `main` workflow runs the reusable quality and Lighthouse checks, then deploys the exact `_site/` artifact that passed the browser suite. It uses Cloudflare Pages project `ames-consulting` and the GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
-The workflow verifies the release marker and expected responses on the Pages host, apex domain, and `www` domain after deployment. Lighthouse checks include a 700,000-byte total page-weight threshold. These are configured checks, not a claim that any particular deployment has passed.
+The workflow verifies the release marker and expected responses on the Pages host, apex domain, and `www` domain after deployment. Lighthouse checks include a 700,000-byte total page-weight threshold.
 
 | Workflow | Purpose |
 |---|---|

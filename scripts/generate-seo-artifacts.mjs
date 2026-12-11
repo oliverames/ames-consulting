@@ -124,7 +124,13 @@ function buildLlmsTxt(siteUrl) {
     "> Oliver Ames is a commercial photographer, content strategist, video producer, and software developer based in Montpelier, Vermont.",
     "",
     "## Primary services",
-    ...SERVICES.map(({ slug, title }) => `- [${title}](${siteUrl}/services/${slug}/): ${descriptions[slug]}`),
+    ...SERVICES.map(({ slug, title }) => {
+      const description = descriptions[slug];
+      if (!description?.trim()) {
+        throw new Error(`Missing llms.txt description for service slug: ${slug}`);
+      }
+      return `- [${title}](${siteUrl}/services/${slug}/): ${description}`;
+    }),
     "",
     "## Evidence",
     `- [Selected work](${siteUrl}/work/)`,

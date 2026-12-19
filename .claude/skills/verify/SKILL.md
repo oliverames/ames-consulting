@@ -7,6 +7,8 @@ description: Run targeted local verification for ames-consulting changes. Use be
 
 Run only the checks that cover what changed, then report them.
 
+Before opening a PR, run `bash scripts/check.sh`: it is the pre-PR gate, runs every fast check, and is what the cloud Stop hook runs.
+
 ## Steps
 
 1. Run the `check:*` scripts for the changed area:

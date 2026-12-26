@@ -7,9 +7,15 @@ on:
 permissions:
   contents: read
 
+# Called by deploy-pages.yml too. There github.run_id keeps this group apart from every other run.
+concurrency:
+  group: performance-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   lighthouse:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
